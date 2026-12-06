@@ -1,386 +1,103 @@
 import { useEffect, useState } from "react";
 import {
-  Accessibility,
-  Baby,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Dumbbell,
-  Mail,
-  MapPin,
-  Menu,
-  ShieldCheck,
-  Smartphone,
-  X,
-} from "lucide-react";
-import {
   ADDRESS,
+  CAPACITY,
   EMAIL,
   FAQ,
   FAQ_TAGS,
-  FULL,
+  FEATURES,
   HOURS,
-  INAUGURATION_ISO,
-  INAUGURATION_LABEL,
-  INAUGURATION_SHORT,
-  LOTS,
+  MAPS_URL,
+  OPENING,
+  PAYMENT,
   PHONE_DISPLAY,
-  PROOF,
+  PLANS,
   SPACES,
+  type PlanId,
 } from "@/lib/site";
 import { brl, cn, waLink } from "@/lib/utils";
 
-type Billing = "mensal" | "anual";
 type FaqTag = (typeof FAQ_TAGS)[number] | "Todas";
+type PlanChoice = PlanId | "indeciso";
 
 const NAV = [
   ["#planos", "Planos"],
   ["#casa", "A casa"],
-  ["#espacos", "Espaços"],
-  ["#lista", "Reservar"],
-  ["#faq", "Dúvidas"],
-  ["#local", "Local"],
+  ["#matricula", "Matrícula"],
+  ["#duvidas", "Dúvidas"],
+  ["#local", "Como chegar"],
 ] as const;
 
-export function Landing() {
-  const [menu, setMenu] = useState(false);
-  const [billing, setBilling] = useState<Billing>("anual");
-  const [lotId, setLotId] = useState(1);
-  const [space, setSpace] = useState(0);
-  const [sent, setSent] = useState(false);
-  const lot = LOTS.find((l) => l.id === lotId) ?? LOTS[0];
-  const price = lot[billing];
+const LOWEST = Math.min(...PLANS.map((p) => p.price));
+const WA_HELLO = "Olá, Fire Up! Quero informações sobre a matrícula.";
 
-  function chooseLot(id: number) {
-    setLotId(id);
-    document.getElementById("lista")?.scrollIntoView({ behavior: "smooth", block: "start" });
+export function Landing() {
+  const [plan, setPlan] = useState<PlanChoice>("anual");
+
+  function choosePlan(id: PlanId) {
+    setPlan(id);
+    document.getElementById("matricula")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <div className="relative min-h-svh overflow-x-hidden bg-bg text-fg">
+    <div className="relative min-h-svh overflow-x-clip bg-concreto pb-24 text-fg md:pb-0">
       <a
-        href="#planos"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-grafite focus:px-3 focus:py-2 focus:text-on-dark"
       >
-        Ir para planos
+        Pular para o conteúdo
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-          <a href="#topo" className="flex items-center gap-2 text-sm font-bold tracking-[0.16em]">
-            <img src="/fireup/logo.png" alt="Fire Up" className="size-9 object-contain" />
-            FIRE UP
-          </a>
-          <nav className="ml-auto hidden items-center gap-5 text-sm text-muted lg:flex">
-            {NAV.map(([href, label]) => (
-              <a key={href} href={href} className="hover:text-fg">
-                {label}
-              </a>
-            ))}
-          </nav>
-          <a
-            href="#lista"
-            className="ml-auto hidden h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-fg lg:ml-3 lg:inline-flex"
-          >
-            Reservar vaga
-          </a>
-          <button
-            type="button"
-            className="ml-auto grid size-11 place-items-center rounded-full border border-border lg:hidden"
-            aria-label={menu ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={menu}
-            onClick={() => setMenu((v) => !v)}
-          >
-            {menu ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-        </div>
-        {menu ? (
-          <div className="flex flex-col border-t border-border bg-bg px-4 py-3 lg:hidden">
-            {NAV.map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                className="flex min-h-11 items-center text-base"
-                onClick={() => setMenu(false)}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        ) : null}
-      </header>
+      <SiteHeader />
 
-      <main id="topo">
-        <Hero price={price} billing={billing} />
-
-        <section className="border-y border-border bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-            {PROOF.map((item) => (
-              <div key={item.label} className="bg-surface px-5 py-5">
-                <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted">{item.label}</p>
-                <p className="mt-1 text-lg font-semibold">{item.value}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="planos" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">01 — Pré-venda</p>
-          <h2 className="mt-3 max-w-2xl text-5xl md:text-6xl">Três lotes. Quem entra agora, paga menos.</h2>
-          <p className="mt-4 max-w-xl text-muted">
-            Fora da pré-venda: mensal {brl(FULL.mensal)} · anual {brl(FULL.anual)}/mês. O plano começa a
-            contar em {INAUGURATION_LABEL}. Mensal sem fidelidade. Anual com 12 meses (multa de 10% se
-            cancelar).
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="inline-flex rounded-full border border-border bg-surface p-1" role="tablist" aria-label="Tipo de plano">
-              {(
-                [
-                  ["mensal", "Mensal"],
-                  ["anual", "Anual"],
-                ] as const
-              ).map(([b, label]) => (
-                <button
-                  key={b}
-                  type="button"
-                  role="tab"
-                  aria-selected={billing === b}
-                  onClick={() => setBilling(b)}
-                  className={cn(
-                    "min-h-11 rounded-full px-5 text-sm font-semibold capitalize",
-                    billing === b ? "bg-primary text-primary-fg" : "text-muted hover:text-fg",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="text-sm text-muted">
-              {billing === "anual"
-                ? "Valor por mês, cobrado no Pix automático ou no cartão."
-                : "Sem fidelidade de 12 meses. Cancela quando quiser."}
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {LOTS.map((item) => {
-              const p = item[billing];
-              const active = lotId === item.id;
-              return (
-                <article
-                  key={item.id}
-                  className={cn(
-                    "relative flex flex-col gap-3 rounded-xl border bg-surface p-6",
-                    item.featured ? "border-primary" : "border-border",
-                    active && "ring-2 ring-primary ring-offset-2 ring-offset-bg",
-                  )}
-                >
-                  {item.featured ? (
-                    <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-fg">
-                      Melhor condição
-                    </span>
-                  ) : null}
-                  <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="text-4xl">{item.name}</h3>
-                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">{item.vagas} vagas</p>
-                  </div>
-                  <p className="text-4xl font-semibold tabular-nums">
-                    {brl(p)} <span className="text-base font-medium text-muted">/mês</span>
-                  </p>
-                  <p className="text-sm text-muted">
-                    De {brl(FULL[billing])} · cupom{" "}
-                    <code className="rounded-sm border border-border bg-bg px-1.5 py-0.5 text-fg">{item.coupon}</code>
-                  </p>
-                  <ul className="space-y-2 text-sm text-muted">
-                    <li className="flex gap-2">
-                      <Check className="mt-0.5 size-4 text-primary" />
-                      Economia de {brl(FULL[billing] - p)} por mês
-                    </li>
-                    <li className="flex gap-2">
-                      <Check className="mt-0.5 size-4 text-primary" />
-                      Pix automático ou cartão recorrente
-                    </li>
-                    <li className="flex gap-2">
-                      <Check className="mt-0.5 size-4 text-primary" />
-                      Acesso livre a partir de {INAUGURATION_SHORT}
-                    </li>
-                  </ul>
-                  <button
-                    type="button"
-                    onClick={() => chooseLot(item.id)}
-                    className={cn(
-                      "mt-auto min-h-12 rounded-full px-4 text-sm font-semibold",
-                      item.featured ? "bg-primary text-primary-fg" : "border border-border",
-                    )}
-                  >
-                    Reservar {item.name.toLowerCase()}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-          <p className="mt-6 max-w-2xl text-sm text-muted">
-            Depois das 400 vagas, a gestão avalia se abre turma nova. Se não abrir, lista de espera por
-            ordem de cadastro — prioridade é o conforto de quem já treina.
-          </p>
-        </section>
-
-        <section id="casa" className="scroll-mt-20 border-y border-border bg-surface py-20">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">02 — A casa</p>
-              <h2 className="mt-3 text-5xl md:text-6xl">Projeto novo. Atendimento de verdade.</h2>
-              <p className="mt-4 text-muted">
-                Academia própria na Praia do Arrastão. Circulação clara, recepção com catraca e um
-                ambiente feito para treinar sem fila, sem desculpa.
-              </p>
-              <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-                {[
-                  [Dumbbell, "Musculação no lançamento"],
-                  [ShieldCheck, "Professor em todos os horários"],
-                  [Smartphone, "Treino no app CloudGym"],
-                  [Baby, "Sala kids"],
-                  [Accessibility, "Rampas e banheiro adaptado"],
-                  [Clock, "Seg a sex, 5h às 22h"],
-                ].map(([Icon, text]) => (
-                  <li key={String(text)} className="flex items-center gap-3 rounded-md border border-border bg-bg px-3 py-3 text-sm">
-                    <Icon className="size-4 shrink-0 text-primary" />
-                    <span>{text as string}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <figure className="overflow-hidden rounded-xl border border-border">
-              <img src="/fireup/recepcao.jpg" alt="Recepção da Academia Fire Up" className="h-80 w-full object-cover md:h-[28rem]" />
-              <figcaption className="border-t border-border px-4 py-3 text-sm text-muted">Recepção · Praia do Arrastão</figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <Gallery space={space} setSpace={setSpace} />
-
-        <LeadForm
-          key={lotId}
-          defaultLot={lotId}
-          billing={billing}
-          sent={sent}
-          setSent={setSent}
-        />
-
+      <main id="conteudo">
+        <Hero />
+        <OpenStatusBar />
+        <Plans onChoose={choosePlan} />
+        <House />
+        <Gallery />
+        <Enroll plan={plan} setPlan={setPlan} />
         <FaqBlock />
-
-        <section id="local" className="scroll-mt-20 border-t border-border bg-surface py-20">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 md:grid-cols-2">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">05 — Local</p>
-              <h2 className="mt-3 text-5xl">Rodovia na porta. Praia do Arrastão.</h2>
-              <dl className="mt-6 space-y-4 text-sm">
-                <div className="flex gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <div>
-                    <dt className="font-semibold">Endereço</dt>
-                    <dd className="text-muted">{ADDRESS}</dd>
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <div>
-                    <dt className="font-semibold">Funcionamento</dt>
-                    {HOURS.map((h) => (
-                      <dd key={h.when} className="text-muted">
-                        {h.when}: {h.time}
-                      </dd>
-                    ))}
-                  </div>
-                </div>
-                <div className="flex gap-3">
-                  <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
-                  <div>
-                    <dt className="font-semibold">Atendimento</dt>
-                    <dd>
-                      <a className="text-muted hover:text-fg" href={`mailto:${EMAIL}`}>
-                        {EMAIL}
-                      </a>
-                    </dd>
-                    <dd className="text-muted">WhatsApp {PHONE_DISPLAY}</dd>
-                  </div>
-                </div>
-              </dl>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-semibold text-primary-fg"
-                  href="https://www.google.com/maps/search/?api=1&query=Rod.+Dr.+Manoel+Hipolito+do+Rego+1927+Sao+Sebastiao"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Abrir no Maps
-                </a>
-                <a
-                  className="inline-flex min-h-12 items-center rounded-full border border-border px-5 font-semibold"
-                  href={waLink("Oi, Fire Up. Quero informações sobre a pré-venda.")}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Falar no WhatsApp
-                </a>
-              </div>
-            </div>
-            <div className="overflow-hidden rounded-xl border border-border">
-              <iframe
-                title="Mapa Academia Fire Up"
-                className="h-80 w-full"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                src="https://maps.google.com/maps?q=Rodovia%20Doutor%20Manoel%20Hipolito%20do%20Rego%201927%20Sao%20Sebastiao&z=16&output=embed"
-              />
-            </div>
-          </div>
-        </section>
+        <Location />
       </main>
 
-      <footer className="border-t border-border py-10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-start justify-between gap-6 px-4">
+      <footer className="on-dark bg-grafite text-on-dark-muted">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10 text-sm">
           <div className="flex items-center gap-3">
-            <img src="/fireup/logo.png" alt="" className="size-11" />
+            <img src="/fireup/logo.png" alt="" width={44} height={45} className="size-11" />
             <div>
-              <p className="font-semibold">Academia Fire Up</p>
-              <p className="text-sm text-muted">
-                FIREUP ACADEMIA LTDA · CNPJ 66.666.125/0001-63
-                <br />
-                {EMAIL}
-              </p>
+              <p className="font-semibold text-on-dark">Academia Fire Up</p>
+              <p>FIREUP ACADEMIA LTDA, CNPJ 66.666.125/0001-63</p>
             </div>
           </div>
-          <p className="text-sm text-muted">© {new Date().getFullYear()} · São Sebastião, Litoral Norte</p>
+          <p>© {new Date().getFullYear()} Academia Fire Up, São Sebastião, SP</p>
         </div>
       </footer>
 
+      {/* Desktop: WhatsApp flutuante. Celular: barra fixa com matrícula e WhatsApp. */}
       <a
-        href={waLink("Oi, Fire Up. Quero garantir minha vaga na pré-venda.")}
+        href={waLink(WA_HELLO)}
         target="_blank"
-        rel="noreferrer"
-        className="fixed bottom-6 right-4 z-50 hidden size-14 place-items-center rounded-full bg-wa text-fg shadow-lg md:grid"
-        aria-label="WhatsApp"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-5 z-50 hidden size-14 place-items-center rounded-full bg-wa text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-150 active:scale-95 md:grid"
+        aria-label="Falar com a Fire Up no WhatsApp"
       >
         <WhatsAppIcon />
       </a>
-
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-papel/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         <div className="flex gap-2">
           <a
-            href="#lista"
-            className="flex h-12 flex-1 items-center justify-center rounded-full bg-primary font-semibold text-primary-fg"
+            href="#matricula"
+            className="flex h-12 flex-1 items-center justify-center rounded-full bg-grafite font-semibold text-on-dark"
           >
-            Reservar · {brl(price)}
+            Matricular a partir de {brl(LOWEST)}/mês
           </a>
           <a
-            href={waLink("Oi, Fire Up. Quero garantir minha vaga na pré-venda.")}
+            href={waLink(WA_HELLO)}
             target="_blank"
-            rel="noreferrer"
-            className="grid size-12 place-items-center rounded-full bg-wa"
-            aria-label="WhatsApp"
+            rel="noopener noreferrer"
+            className="grid size-12 place-items-center rounded-full bg-wa text-white"
+            aria-label="Falar com a Fire Up no WhatsApp"
           >
             <WhatsAppIcon />
           </a>
@@ -390,219 +107,404 @@ export function Landing() {
   );
 }
 
-function Hero({ price, billing }: { price: number; billing: Billing }) {
+function SiteHeader() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <section className="relative min-h-[86svh] overflow-hidden">
-      <img
-        src="/fireup/fachada.jpg"
-        alt="Fachada da Academia Fire Up à noite"
-        className="absolute inset-0 size-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/65 to-bg/25" />
-      <div className="absolute inset-0 bg-gradient-to-r from-bg/80 to-transparent" />
-      <div className="relative mx-auto grid max-w-6xl gap-8 px-4 pb-16 pt-20 md:grid-cols-[1.15fr_.85fr] md:items-end md:pt-28">
-        <div>
-          <p className="rise text-xs font-medium uppercase tracking-[0.2em] text-primary">
-            Pré-venda aberta · São Sebastião
-          </p>
-          <h1 className="rise mt-4 text-6xl md:text-8xl" style={{ animationDelay: "70ms" }}>
-            Nova academia.
-            <br />
-            <span className="text-primary">400 vagas no lançamento.</span>
+    <header className="absolute inset-x-0 top-0 z-50">
+      <div className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-5">
+        <a href="#conteudo" className="flex items-center gap-2.5 text-black">
+          <img src="/fireup/logo.png" alt="" width={40} height={41} className="size-10" />
+          <span className="font-display text-2xl font-extrabold tracking-wide">Fire Up</span>
+        </a>
+        <nav aria-label="Principal" className="ml-auto hidden items-center gap-6 text-sm font-medium text-black lg:flex">
+          {NAV.map(([href, label]) => (
+            <a key={href} href={href} className="underline-offset-4 hover:underline">
+              {label}
+            </a>
+          ))}
+          <a
+            href="#matricula"
+            className="inline-flex h-11 items-center rounded-full bg-black px-5 font-semibold text-on-dark transition-transform duration-150 active:scale-[0.97]"
+          >
+            Fazer matrícula
+          </a>
+        </nav>
+        <button
+          type="button"
+          className="ml-auto inline-flex h-11 items-center rounded-full border border-black/40 px-4 text-sm font-semibold text-black lg:hidden"
+          aria-expanded={open}
+          aria-controls="menu-celular"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "Fechar" : "Menu"}
+        </button>
+      </div>
+      <nav
+        id="menu-celular"
+        aria-label="Principal"
+        hidden={!open}
+        className="on-dark mx-5 rounded-2xl bg-grafite p-2 shadow-[0_24px_48px_rgba(0,0,0,0.35)] lg:hidden"
+      >
+        {NAV.map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            onClick={() => setOpen(false)}
+            className="flex min-h-12 items-center rounded-xl px-4 text-base font-medium text-on-dark hover:bg-grafite-2"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="bg-fogo text-black" aria-labelledby="hero-title">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 pb-14 pt-28 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-end md:pb-20 md:pt-36">
+        <div className="min-w-0">
+          <h1 id="hero-title" className="text-[clamp(3.5rem,14vw,6.75rem)] uppercase [overflow-wrap:anywhere]">
+            Musculação na Praia do Arrastão
           </h1>
-          <p className="rise mt-5 max-w-lg text-lg text-muted" style={{ animationDelay: "130ms" }}>
-            Praia do Arrastão. Inauguração em {INAUGURATION_LABEL}. Fora da pré-venda o mensal vai a{" "}
-            {brl(FULL.mensal)}. O plano começa no dia da abertura.
+          <p className="mt-6 max-w-[34ch] text-xl leading-snug">
+            Aberta todos os dias. Professor na sala em todos os turnos, treino no app e sala kids para
+            quem vem com criança.
           </p>
-          <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "190ms" }}>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
-              href="#planos"
-              className="inline-flex min-h-12 items-center rounded-full bg-primary px-6 font-semibold text-primary-fg"
+              href="#matricula"
+              className="inline-flex min-h-13 items-center rounded-full bg-black px-7 text-lg font-semibold text-on-dark transition-transform duration-150 active:scale-[0.97]"
             >
+              Fazer matrícula
+            </a>
+            <a href="#planos" className="text-lg font-semibold underline underline-offset-4">
               Ver planos
             </a>
-            <a
-              href="#lista"
-              className="inline-flex min-h-12 items-center rounded-full border border-border px-6 font-semibold"
-            >
-              Reservar vaga
-            </a>
           </div>
+          <Chevrons />
         </div>
-        <aside
-          className="rise rounded-xl border border-border bg-surface/90 p-6 backdrop-blur-sm"
-          style={{ animationDelay: "230ms" }}
-        >
-          <p className="flex items-center gap-2 text-sm font-semibold">
-            <span className="pulse-live inline-block size-2.5 rounded-full bg-ok" />
-            Pré-venda liberada
+        <figure className="relative">
+          <img
+            src="/fireup/fachada.jpg"
+            alt="Fachada laranja da Academia Fire Up à noite, com vagas na frente"
+            width={1447}
+            height={1087}
+            className="aspect-[4/5] w-full rounded-[28px] object-cover object-[30%_50%] shadow-[0_30px_60px_rgba(80,25,0,0.35)]"
+          />
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+function Chevrons() {
+  return (
+    <svg
+      viewBox="0 0 260 40"
+      className="mt-12 hidden h-8 w-auto md:block"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {[0, 1, 2, 3, 4].map((i) => (
+        <path
+          key={i}
+          className="chevron"
+          style={{ animationDelay: `${300 + i * 110}ms` }}
+          d={`M${8 + i * 52} 6 L${30 + i * 52} 20 L${8 + i * 52} 34`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** "Aberta agora" pelo relógio de São Paulo. Feriados seguem o horário de fim de semana e não são detectados. */
+function useOpenStatus() {
+  const [status, setStatus] = useState<{ open: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    const compute = () => {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Sao_Paulo",
+        weekday: "short",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23",
+      }).formatToParts(new Date());
+      const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+      const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+      const minutes = Number(get("hour")) * 60 + Number(get("minute"));
+      const slot = day === 0 || day === 6 ? OPENING.weekend : OPENING.weekday;
+      const fmt = (m: number) => `${Math.floor(m / 60)}h`;
+      if (minutes >= slot.open && minutes < slot.close) {
+        setStatus({ open: true, text: `Aberta agora. Fecha às ${fmt(slot.close)}.` });
+      } else if (minutes < slot.open) {
+        setStatus({ open: false, text: `Fechada agora. Abre hoje às ${fmt(slot.open)}.` });
+      } else {
+        const tomorrow = (day + 1) % 7;
+        const next = tomorrow === 0 || tomorrow === 6 ? OPENING.weekend : OPENING.weekday;
+        setStatus({ open: false, text: `Fechada agora. Abre amanhã às ${fmt(next.open)}.` });
+      }
+    };
+    compute();
+    const id = setInterval(compute, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return status;
+}
+
+function OpenStatusBar() {
+  const status = useOpenStatus();
+  return (
+    <section aria-label="Horário" className="on-dark bg-grafite text-on-dark">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-5 md:flex-row md:items-center md:gap-10">
+        <p className="flex min-h-6 items-center gap-2.5 font-semibold" aria-live="polite">
+          {status ? (
+            <>
+              <span
+                className={cn("inline-block size-2.5 rounded-full", status.open ? "bg-[#5fd38a]" : "bg-on-dark-muted")}
+                aria-hidden="true"
+              />
+              {status.text}
+            </>
+          ) : null}
+        </p>
+        <dl className="flex flex-col gap-1 text-sm text-on-dark-muted sm:flex-row sm:gap-8">
+          {HOURS.map((h) => (
+            <div key={h.when} className="flex gap-2">
+              <dt>{h.when}</dt>
+              <dd className="font-semibold text-on-dark">{h.time}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function Plans({ onChoose }: { onChoose: (id: PlanId) => void }) {
+  return (
+    <section id="planos" aria-labelledby="planos-title" className="scroll-mt-4 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <h2 id="planos-title" className="text-6xl uppercase md:text-7xl">
+            Planos
+          </h2>
+          <p className="max-w-[46ch] text-muted">{PAYMENT}</p>
+        </div>
+
+        <div className="mt-10 grid gap-px overflow-hidden rounded-[28px] bg-line md:grid-cols-2">
+          {PLANS.map((p) => (
+            <article key={p.id} className="flex flex-col gap-5 bg-papel p-7 md:p-10">
+              <h3 className="text-4xl uppercase">{p.name}</h3>
+              <p className="font-display text-7xl font-extrabold tabular-nums leading-none">
+                {brl(p.price)}
+                <span className="ml-1 font-sans text-lg font-medium text-muted">{p.unit}</span>
+              </p>
+              <p className="max-w-[40ch] text-muted">{p.summary}</p>
+              <button
+                type="button"
+                onClick={() => onChoose(p.id)}
+                className={cn(
+                  "mt-auto min-h-12 self-start rounded-full px-6 font-semibold transition-transform duration-150 active:scale-[0.97]",
+                  p.id === "anual" ? "bg-fogo text-black hover:bg-fogo-deep" : "bg-grafite text-on-dark",
+                )}
+              >
+                Matricular no {p.name.toLowerCase()}
+              </button>
+            </article>
+          ))}
+        </div>
+        <p className="mt-6 max-w-[64ch] text-sm text-muted">
+          Capacidade de {CAPACITY} matrículas, para quem treina não esperar aparelho. Quando as vagas acabam, entra
+          lista de espera por ordem de cadastro.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function House() {
+  return (
+    <section id="casa" aria-labelledby="casa-title" className="scroll-mt-4 bg-papel py-20 md:py-28">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-2 md:items-center">
+        <div>
+          <h2 id="casa-title" className="text-6xl uppercase md:text-7xl">
+            A casa
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-lg text-muted">
+            Academia própria na Praia do Arrastão, com circulação clara e recepção na entrada. Você chega,
+            passa a catraca e treina.
           </p>
-          <p className="mt-1 text-sm text-muted">Abre as portas em {INAUGURATION_SHORT}</p>
-          <Countdown />
-          <ul className="mt-4 space-y-0 text-sm">
-            {LOTS.map((l) => (
-              <li key={l.id} className="flex justify-between gap-3 border-b border-border py-2.5 last:border-0">
-                <span className="text-muted">
-                  {l.name} · {l.vagas} vagas
-                </span>
-                <span className="font-semibold tabular-nums">{brl(l[billing])}</span>
+          <ul className="mt-8 border-t border-line">
+            {FEATURES.map((f) => (
+              <li key={f} className="border-b border-line py-3.5 text-lg">
+                {f}
               </li>
             ))}
           </ul>
-          <a
-            href="#lista"
-            className="mt-5 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-fg"
-          >
-            Garantir {brl(price)}
-          </a>
-        </aside>
+        </div>
+        <img
+          src="/fireup/recepcao.jpg"
+          alt="Recepção da Fire Up, com balcão iluminado, catraca e setas de neon na parede"
+          width={1402}
+          height={1122}
+          loading="lazy"
+          className="aspect-[4/5] w-full rounded-[28px] object-cover"
+        />
       </div>
     </section>
   );
 }
 
-function Gallery({ space, setSpace }: { space: number; setSpace: (n: number) => void }) {
-  const current = SPACES[space];
-  const prev = () => setSpace((space + SPACES.length - 1) % SPACES.length);
-  const next = () => setSpace((space + 1) % SPACES.length);
-
+function Gallery() {
   return (
-    <section id="espacos" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">03 — Espaços</p>
-      <div className="mt-3 flex items-end justify-between gap-4">
-        <h2 className="max-w-xl text-5xl md:text-6xl">Como a casa ficou.</h2>
-        <div className="hidden gap-2 md:flex">
-          <button type="button" className="grid size-11 place-items-center rounded-full border border-border" onClick={prev} aria-label="Foto anterior">
-            <ChevronLeft className="size-5" />
-          </button>
-          <button type="button" className="grid size-11 place-items-center rounded-full border border-border" onClick={next} aria-label="Próxima foto">
-            <ChevronRight className="size-5" />
-          </button>
-        </div>
+    <section id="espacos" aria-labelledby="espacos-title" className="scroll-mt-4 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5">
+        <h2 id="espacos-title" className="text-6xl uppercase md:text-7xl">
+          Espaços
+        </h2>
       </div>
-      <div className="mt-8 overflow-hidden rounded-xl border border-border">
-        <img src={current.src} alt={current.title} className="h-72 w-full object-cover md:h-[28rem]" />
-        <div className="flex items-end justify-between gap-4 bg-surface px-5 py-4">
-          <div>
-            <h3 className="text-3xl">{current.title}</h3>
-            <p className="text-muted">{current.copy}</p>
-          </div>
-          <p className="text-sm tabular-nums text-muted">
-            {space + 1} / {SPACES.length}
-          </p>
-        </div>
-      </div>
-      <div className="mt-3 grid grid-cols-5 gap-2">
-        {SPACES.map((item, i) => (
-          <button
-            key={item.title}
-            type="button"
-            onClick={() => setSpace(i)}
-            aria-current={i === space}
-            aria-label={item.title}
-            className={cn(
-              "overflow-hidden rounded-md border",
-              i === space ? "border-primary" : "border-border opacity-70 hover:opacity-100",
-            )}
-          >
-            <img src={item.src} alt="" className="h-14 w-full object-cover md:h-20" />
-          </button>
+      <ul
+        className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:thin] md:px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))]"
+        aria-label="Fotos da academia. Role para o lado para ver mais."
+        tabIndex={0}
+      >
+        {SPACES.map((s) => (
+          <li key={s.title} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[34%]">
+            <figure>
+              <img
+                src={s.src}
+                alt={s.title}
+                width={1447}
+                height={1087}
+                loading="lazy"
+                className="aspect-[4/3] w-full rounded-[20px] object-cover"
+              />
+              <figcaption className="mt-3">
+                <span className="block font-semibold">{s.title}</span>
+                <span className="text-sm text-muted">{s.copy}</span>
+              </figcaption>
+            </figure>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-function LeadForm({
-  defaultLot,
-  billing,
-  sent,
-  setSent,
-}: {
-  defaultLot: number;
-  billing: Billing;
-  sent: boolean;
-  setSent: (v: boolean) => void;
-}) {
-  const [lote, setLote] = useState(String(defaultLot));
-  const chosen = LOTS.find((l) => String(l.id) === lote);
+function Enroll({ plan, setPlan }: { plan: PlanChoice; setPlan: (p: PlanChoice) => void }) {
+  const [sent, setSent] = useState(false);
 
   return (
-    <section id="lista" className="scroll-mt-20 border-y border-border bg-surface py-20">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 md:grid-cols-2">
+    <section id="matricula" aria-labelledby="matricula-title" className="on-dark scroll-mt-4 bg-grafite py-20 text-on-dark md:py-28">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">04 — Reserva</p>
-          <h2 className="mt-3 text-5xl">Reserve a vaga. A recepção confirma o lote.</h2>
-          <p className="mt-4 text-muted">
-            Preencha os dados. A equipe envia o link de pagamento — Pix automático ou cartão
-            recorrente. Cobrança começa em {INAUGURATION_LABEL}.
+          <h2 id="matricula-title" className="text-6xl uppercase md:text-7xl">
+            Matrícula
+          </h2>
+          <p className="mt-5 max-w-[40ch] text-lg text-on-dark-muted">
+            Preencha os dados e o WhatsApp abre com a mensagem pronta para a recepção. É só enviar.
           </p>
-          <ol className="mt-8 space-y-4">
+          <ol className="mt-10 space-y-5">
             {[
-              "Envia nome e WhatsApp",
-              "Confirma lote e cupom",
-              "Paga e trava a matrícula",
+              "Você envia seus dados pelo WhatsApp",
+              "A recepção confirma o plano e tira dúvidas",
+              "Você paga e começa a treinar",
             ].map((step, i) => (
-              <li key={step} className="flex items-center gap-4">
-                <span className="grid size-10 place-items-center rounded-full border border-border text-sm font-semibold">
-                  0{i + 1}
+              <li key={step} className="flex items-baseline gap-4">
+                <span className="font-display text-4xl font-extrabold leading-none text-fogo tabular-nums">
+                  {i + 1}
                 </span>
-                {step}
+                <span className="text-lg">{step}</span>
               </li>
             ))}
           </ol>
-          {chosen ? (
-            <p className="mt-8 rounded-md border border-border bg-bg px-4 py-3 text-sm">
-              Selecionado: <strong>{chosen.name}</strong> · {billing} {brl(chosen[billing])}/mês · cupom{" "}
-              {chosen.coupon}
-            </p>
-          ) : null}
         </div>
+
         <form
-          className="grid gap-4 rounded-xl border border-border bg-bg p-6"
+          className="grid gap-5 rounded-[28px] bg-papel p-6 text-fg md:p-8"
           onSubmit={(e) => {
             e.preventDefault();
-            const data = Object.fromEntries(new FormData(e.currentTarget).entries());
-            const lot = LOTS.find((l) => String(l.id) === data.lote);
-            const lotLabel = lot ? `${lot.name} · ${lot.coupon} · ${billing}` : "Ainda não sei";
-            const text = `Olá, Fire Up! Quero reservar minha vaga.\nNome: ${data.nome}\nE-mail: ${data.email}\nWhatsApp: ${data.whatsapp}\nCidade: ${data.cidade}\nBairro: ${data.bairro}\nLote: ${lotLabel}`;
+            const d = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
+            const chosen = PLANS.find((p) => p.id === d.plano);
+            const planLabel = chosen ? `${chosen.name} (${brl(chosen.price)}${chosen.unit})` : "Ainda não sei, quero orientação";
+            const text = [
+              "Olá, Fire Up! Quero fazer minha matrícula.",
+              `Nome: ${d.nome}`,
+              `E-mail: ${d.email}`,
+              `WhatsApp: ${d.whatsapp}`,
+              `Cidade: ${d.cidade}`,
+              `Bairro: ${d.bairro}`,
+              `Plano: ${planLabel}`,
+            ].join("\n");
             setSent(true);
-            window.open(waLink(text), "_blank");
+            window.open(waLink(text), "_blank", "noopener,noreferrer");
           }}
         >
-          <Field name="nome" label="Nome completo" placeholder="Seu nome" autoComplete="name" />
-          <Field name="email" label="E-mail" type="email" placeholder="voce@email.com" autoComplete="email" />
-          <Field name="whatsapp" label="WhatsApp" type="tel" placeholder="(12) 9 0000-0000" autoComplete="tel" />
-          <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-sm font-semibold">Plano</legend>
+            <div className="flex flex-wrap gap-2">
+              {[
+                ...[...PLANS].reverse().map((p) => [p.id, `${p.name}, ${brl(p.price)}${p.unit}`] as const),
+                ["indeciso", "Ainda não sei"] as const,
+              ].map(([value, label]) => (
+                <label
+                  key={value}
+                  className={cn(
+                    "relative inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150",
+                    plan === value ? "border-grafite bg-grafite text-on-dark" : "border-line hover:border-muted",
+                    "has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-grafite",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="plano"
+                    value={value}
+                    checked={plan === value}
+                    onChange={() => setPlan(value)}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Field name="nome" label="Nome completo" autoComplete="name" />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field name="whatsapp" label="WhatsApp" type="tel" placeholder="(12) 9 0000-0000" autoComplete="tel" />
+            <Field name="email" label="E-mail" type="email" autoComplete="email" />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
             <Field name="cidade" label="Cidade" placeholder="São Sebastião" autoComplete="address-level2" />
             <Field name="bairro" label="Bairro" placeholder="Praia do Arrastão" />
           </div>
-          <label className="grid gap-1.5 text-sm font-medium">
-            Lote
-            <select
-              name="lote"
-              value={lote}
-              onChange={(e) => setLote(e.target.value)}
-              className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal"
-            >
-              {LOTS.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name} · {brl(l[billing])}/mês · {l.coupon}
-                </option>
-              ))}
-              <option value="0">Ainda não sei — me orientem</option>
-            </select>
-          </label>
           <button
             type="submit"
-            className="mt-1 h-12 rounded-full bg-primary font-semibold text-primary-fg"
+            className="mt-1 h-13 min-h-12 rounded-full bg-fogo text-lg font-semibold text-black transition-transform duration-150 hover:bg-fogo-deep active:scale-[0.98]"
           >
-            Enviar reserva
+            Abrir matrícula no WhatsApp
           </button>
-          {sent ? (
-            <p className="text-sm font-medium text-ok">Pronto. Vamos te chamar no WhatsApp.</p>
-          ) : null}
-          <p className="text-xs text-muted">Ao enviar, você autoriza o contato da Academia Fire Up sobre a pré-venda.</p>
+          <p className="min-h-5 text-sm font-medium text-ok" role="status">
+            {sent ? "A mensagem abriu no WhatsApp. Confira os dados e toque em enviar." : ""}
+          </p>
+          <p className="text-xs text-muted">
+            Seus dados não ficam salvos no site. Eles vão só na mensagem que você envia para a Academia Fire Up.
+          </p>
         </form>
       </div>
     </section>
@@ -614,34 +516,109 @@ function FaqBlock() {
   const items = tag === "Todas" ? FAQ : FAQ.filter((item) => item.tag === tag);
 
   return (
-    <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-primary">Atendimento</p>
-      <h2 className="mt-3 text-5xl">Dúvidas frequentes</h2>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {(["Todas", ...FAQ_TAGS] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setTag(item)}
-            className={cn(
-              "min-h-10 rounded-full border px-4 text-sm font-medium",
-              tag === item ? "border-primary bg-primary text-primary-fg" : "border-border text-muted hover:text-fg",
-            )}
-          >
-            {item}
-          </button>
-        ))}
+    <section id="duvidas" aria-labelledby="duvidas-title" className="scroll-mt-4 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-5">
+        <h2 id="duvidas-title" className="text-6xl uppercase md:text-7xl">
+          Dúvidas
+        </h2>
+        <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filtrar dúvidas por assunto">
+          {(["Todas", ...FAQ_TAGS] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={tag === item}
+              onClick={() => setTag(item)}
+              className={cn(
+                "min-h-11 rounded-full border px-4 text-sm font-medium transition-colors duration-150",
+                tag === item ? "border-grafite bg-grafite text-on-dark" : "border-line hover:border-muted",
+              )}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="mt-8 max-w-3xl border-t border-line">
+          {items.map((item) => (
+            <details key={item.q} className="group border-b border-line">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span
+                  aria-hidden="true"
+                  className="font-display text-3xl font-extrabold leading-none text-fogo transition-transform duration-200 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="max-w-[62ch] pb-5 text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
-      <div className="mt-6 divide-y divide-border border-y border-border">
-        {items.map((item) => (
-          <details key={item.q} className="group py-4">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-1 text-left text-lg font-semibold">
-              {item.q}
-              <ChevronRight className="size-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-90" />
-            </summary>
-            <p className="mt-2 max-w-2xl text-muted">{item.a}</p>
-          </details>
-        ))}
+    </section>
+  );
+}
+
+function Location() {
+  return (
+    <section id="local" aria-labelledby="local-title" className="scroll-mt-4 bg-papel py-20 md:py-28">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-2">
+        <div>
+          <h2 id="local-title" className="text-6xl uppercase md:text-7xl">
+            Como chegar
+          </h2>
+          <dl className="mt-8 grid gap-6">
+            <div>
+              <dt className="text-sm font-semibold">Endereço</dt>
+              <dd className="mt-1 max-w-[36ch] text-lg">{ADDRESS}</dd>
+            </div>
+            <div>
+              <dt className="text-sm font-semibold">Horário</dt>
+              {HOURS.map((h) => (
+                <dd key={h.when} className="mt-1 text-lg">
+                  {h.when}: {h.time}
+                </dd>
+              ))}
+            </div>
+            <div>
+              <dt className="text-sm font-semibold">Atendimento</dt>
+              <dd className="mt-1 text-lg">
+                WhatsApp {PHONE_DISPLAY}
+              </dd>
+              <dd className="text-lg">
+                <a className="underline underline-offset-4" href={`mailto:${EMAIL}`}>
+                  {EMAIL}
+                </a>
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              className="inline-flex min-h-12 items-center rounded-full bg-grafite px-6 font-semibold text-on-dark"
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir no Google Maps
+            </a>
+            <a
+              className="inline-flex min-h-12 items-center rounded-full border border-grafite px-6 font-semibold"
+              href={waLink(WA_HELLO)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Falar no WhatsApp
+            </a>
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-[28px] border border-line">
+          <iframe
+            title="Mapa com a localização da Academia Fire Up"
+            className="h-80 w-full md:h-full md:min-h-[26rem]"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            src="https://maps.google.com/maps?q=Rodovia%20Doutor%20Manoel%20Hipolito%20do%20Rego%201927%20Sao%20Sebastiao&z=16&output=embed"
+          />
+        </div>
       </div>
     </section>
   );
@@ -656,12 +633,12 @@ function Field({
 }: {
   name: string;
   label: string;
-  placeholder: string;
+  placeholder?: string;
   type?: string;
   autoComplete?: string;
 }) {
   return (
-    <label className="grid gap-1.5 text-sm font-medium">
+    <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
       {label}
       <input
         required
@@ -669,47 +646,10 @@ function Field({
         type={type}
         placeholder={placeholder}
         autoComplete={autoComplete}
-        className="min-h-12 rounded-md border border-border bg-surface px-3 font-normal outline-none focus:ring-2 focus:ring-primary"
+        maxLength={120}
+        className="min-h-12 w-full min-w-0 rounded-xl border border-line bg-concreto/40 px-4 text-base font-normal outline-none transition-[border-color,box-shadow] duration-150 focus:border-grafite focus:ring-2 focus:ring-grafite/20"
       />
     </label>
-  );
-}
-
-function Countdown() {
-  const [parts, setParts] = useState({ d: "--", h: "--", m: "--", s: "--" });
-
-  useEffect(() => {
-    const target = new Date(INAUGURATION_ISO).getTime();
-    const tick = () => {
-      let diff = Math.max(0, target - Date.now());
-      const d = Math.floor(diff / 86400000);
-      diff %= 86400000;
-      const h = Math.floor(diff / 3600000);
-      diff %= 3600000;
-      const m = Math.floor(diff / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      const pad = (n: number) => String(n).padStart(2, "0");
-      setParts({ d: pad(d), h: pad(h), m: pad(m), s: pad(s) });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <div className="mt-5 grid grid-cols-4 gap-2">
-      {[
-        [parts.d, "dias"],
-        [parts.h, "horas"],
-        [parts.m, "min"],
-        [parts.s, "seg"],
-      ].map(([val, label]) => (
-        <div key={label} className="rounded-md bg-bg py-2 text-center">
-          <strong className="font-display block text-2xl tabular-nums">{val}</strong>
-          <span className="text-xs uppercase tracking-wider text-muted">{label}</span>
-        </div>
-      ))}
-    </div>
   );
 }
 
