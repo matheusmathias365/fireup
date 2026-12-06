@@ -155,6 +155,18 @@ O que **não** entra no Git (veja [`.gitignore`](.gitignore)): `node_modules`, p
 
 ## Deploy
 
+### GitHub Pages
+
+Endereço: https://matheusmathias365.github.io/fireup/
+
+O workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) roda a cada push no `main`: instala, checa tipos, gera a página estática com `npm run build:pages` (pré-renderização do TanStack Start com base `/fireup/`) e publica `dist/client`.
+
+Configuração única no GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Sem isso, o Pages continua mostrando este README.
+
+No Pages a página é só estática: o selo do Grok, o manifest de PWA e qualquer rota de servidor não existem lá. Arquivos de `public/` devem ser referenciados com `asset()` (`src/lib/utils.ts`), que acrescenta o prefixo certo.
+
+### Vercel
+
 O app é um TanStack Start pensado para a Vercel. Identidade de compartilhamento (`og:title`, `og:image`) é injetada a partir de `src/lib/og/site.json` e de `public/og.jpg` no momento do build. Um card novo só aparece no link publicado depois do próximo deploy.
 
 Não há `.env` no repositório. Credenciais de banco e de auth, se um dia forem usadas, entram pelo ambiente da hospedagem — não commitar segredo.

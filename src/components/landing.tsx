@@ -15,7 +15,7 @@ import {
   SPACES,
   type PlanId,
 } from "@/lib/site";
-import { brl, cn, waLink } from "@/lib/utils";
+import { asset, brl, cn, waLink } from "@/lib/utils";
 
 type FaqTag = (typeof FAQ_TAGS)[number] | "Todas";
 type PlanChoice = PlanId | "indeciso";
@@ -64,7 +64,7 @@ export function Landing() {
       <footer className="on-dark bg-grafite text-on-dark-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10 text-sm">
           <div className="flex items-center gap-3">
-            <img src="/fireup/logo.png" alt="" width={44} height={45} className="size-11" />
+            <img src={asset("/fireup/logo.png")} alt="" width={44} height={45} className="size-11" />
             <div>
               <p className="font-semibold text-on-dark">Academia Fire Up</p>
               <p>FIREUP ACADEMIA LTDA, CNPJ 66.666.125/0001-63</p>
@@ -121,7 +121,7 @@ function SiteHeader() {
     <header className="absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex h-20 max-w-6xl items-center gap-4 px-5">
         <a href="#conteudo" className="flex items-center gap-2.5 text-black">
-          <img src="/fireup/logo.png" alt="" width={40} height={41} className="size-10" />
+          <img src={asset("/fireup/logo.png")} alt="" width={40} height={41} className="size-10" />
           <span className="font-display text-2xl font-extrabold tracking-wide">Fire Up</span>
         </a>
         <nav aria-label="Principal" className="ml-auto hidden items-center gap-6 text-sm font-medium text-black lg:flex">
@@ -195,7 +195,7 @@ function Hero() {
         </div>
         <figure className="relative">
           <img
-            src="/fireup/fachada.jpg"
+            src={asset("/fireup/fachada.jpg")}
             alt="Fachada laranja da Academia Fire Up à noite, com vagas na frente"
             width={1447}
             height={1087}
@@ -359,7 +359,7 @@ function House() {
           </ul>
         </div>
         <img
-          src="/fireup/recepcao.jpg"
+          src={asset("/fireup/recepcao.jpg")}
           alt="Recepção da Fire Up, com balcão iluminado, catraca e setas de neon na parede"
           width={1402}
           height={1122}
@@ -388,7 +388,7 @@ function Gallery() {
           <li key={s.title} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[34%]">
             <figure>
               <img
-                src={s.src}
+                src={asset(s.src)}
                 alt={s.title}
                 width={1447}
                 height={1087}
