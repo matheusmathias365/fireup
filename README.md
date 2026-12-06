@@ -1,8 +1,8 @@
 # Academia Fire Up
 
-Site da **Academia Fire Up**, academia na Praia do Arrastão / Olaria, São Sebastião (SP), já em funcionamento. A landing apresenta a casa e os planos, e manda a matrícula direto para o WhatsApp da equipe.
+Site da **Academia Fire Up**, academia nova na Praia do Arrastão / Olaria, São Sebastião (SP). É uma landing de pré-venda: apresenta a casa, os três lotes de matrícula e manda a reserva direto para o WhatsApp da equipe.
 
-Não há área logada, painel nem banco de matrículas. O visitante escolhe o plano, preenche os dados e o site abre uma conversa no WhatsApp já montada. A recepção confirma o plano e combina o pagamento.
+Não há área logada, painel nem banco de matrículas. O visitante escolhe o plano, preenche os dados e o site abre uma conversa no WhatsApp já montada. A recepção confirma o lote e envia o link de pagamento.
 
 Repositório: [github.com/matheusmathias365/fireup](https://github.com/matheusmathias365/fireup)
 
@@ -13,7 +13,8 @@ Repositório: [github.com/matheusmathias365/fireup](https://github.com/matheusma
 | Razão | FIREUP ACADEMIA LTDA |
 | CNPJ | 66.666.125/0001-63 |
 | Endereço | Rod. Dr. Manoel Hipólito do Rêgo, 1927 — Praia do Arrastão / Olaria, São Sebastião, SP |
-| Capacidade | 400 matrículas |
+| Inauguração | 10 de outubro de 2026 |
+| Capacidade inicial | 400 matrículas |
 | E-mail | academiafireup@gmail.com |
 | WhatsApp | (12) 98225-6204 |
 
@@ -23,56 +24,64 @@ Repositório: [github.com/matheusmathias365/fireup](https://github.com/matheusma
 - Sábado, domingo e feriado: 8h às 14h
 - Atendimento online no mesmo horário
 
-**O que a casa oferece**
+**O que a casa oferece no lançamento**
 
-- Musculação (o terraço, cerca de 400 m², está nos planos da casa)
+- Musculação (outras modalidades ficam para o terraço, depois da inauguração)
 - Professor na sala em todos os turnos
 - Treino montado no app CloudGym, com aviso no WhatsApp
 - Sala kids
 - Rampas no térreo e banheiro adaptado
 - Recepção com catraca, loja e café
 
+O plano só começa a contar no dia da inauguração. Exemplo: abre em 10/10, o próximo pagamento cai em 10/11.
 
 ## O que o site faz
 
 Uma única página, em português, com âncoras no menu:
 
-1. **Topo**: bloco laranja da fachada, foto e chamada para a matrícula. As setas da recepção acendem uma vez (única animação automática; respeita "reduzir movimento").
-2. **Horário**: faixa com "Aberta agora / Fechada agora", calculada pelo relógio de São Paulo. Feriados não são detectados.
-3. **Planos**: Mensal e Anual. O botão de cada plano já seleciona o plano no formulário.
-4. **A casa**: diferenciais e foto da recepção.
-5. **Espaços**: galeria com rolagem lateral (fachada, recepção, banheiros, sala kids, área molhada).
-6. **Matrícula**: formulário que abre o WhatsApp com a mensagem pronta.
-7. **Dúvidas**: FAQ filtrável por Planos, Pagamento, Horário e Casa.
-8. **Como chegar**: endereço, horário, contato, mapa e botão do Google Maps.
+1. **Hero** — fachada à noite, contagem regressiva até 10/10/2026 e chamada para os planos.
+2. **Prova** — inauguração, 400 matrículas, horário e professor em todos os turnos.
+3. **Planos** — troca mensal/anual e os três lotes. O lote escolhido acompanha o formulário.
+4. **A casa** — diferenciais e foto da recepção.
+5. **Espaços** — galeria (fachada, recepção, banheiros, sala kids, área molhada).
+6. **Reserva** — formulário que abre o WhatsApp.
+7. **Dúvidas** — FAQ filtrável por Planos, Pagamento, Horário e Casa.
+8. **Local** — endereço, horário, e-mail, mapa e botão do Google Maps.
 
-No celular, uma barra fixa mostra "Matricular a partir de R$ 139,90/mês" e o WhatsApp. No desktop, o botão do WhatsApp flutua no canto.
+No celular, uma barra fixa mostra o preço do plano selecionado e o WhatsApp. No desktop, o botão do WhatsApp flutua no canto.
 
-## Planos
+## Pré-venda
 
-| Plano | Valor | Regra |
-|---|---|---|
-| Mensal | R$ 169,90/mês | Sem fidelidade. Cancela quando quiser e usa o saldo de dias até o fim do ciclo. |
-| Anual | R$ 139,90/mês | Contrato de 12 meses. Cancelamento com multa de 10% do saldo restante. |
+Fora da pré-venda: mensal **R$ 169,90** e anual **R$ 139,90** por mês.
 
-- **Pagamento:** Pix automático ou cartão de crédito recorrente. Na recepção também vale dinheiro, débito e crédito.
+| Lote | Vagas | Cupom | Mensal | Anual / mês |
+|---|---|---|---|---|
+| 1º lote (melhor condição) | 100 | `PREVENDA1` | R$ 139,90 | R$ 109,90 |
+| 2º lote | 150 | `PREVENDA2` | R$ 149,90 | R$ 119,90 |
+| 3º lote | 150 | `PREVENDA3` | R$ 159,90 | R$ 129,90 |
+
+- **Mensal:** sem fidelidade de 12 meses. Cancela quando quiser e usa o saldo de dias até o fim do ciclo.
+- **Anual:** contrato de 12 meses. Cancelamento com multa de 10% do saldo restante.
+- **Pagamento na pré-venda:** Pix automático ou cartão de crédito recorrente. Depois da inauguração a recepção também aceita dinheiro, débito e crédito.
+- **Cancelamento da pré-venda:** até 7 dias após a inauguração.
+- **Congelamento:** até 30 dias após a inauguração, para não perder o desconto.
 - **Depois das 400 vagas:** a gestão decide se abre vaga nova. Se não abrir, lista de espera por ordem de cadastro.
 
-Os números e o texto das dúvidas ficam em [`src/lib/site.ts`](src/lib/site.ts). Mudou preço, horário ou FAQ: edite esse arquivo.
+Os números e o texto das dúvidas ficam em [`src/lib/site.ts`](src/lib/site.ts). Mudou preço, cupom ou FAQ: edite esse arquivo.
 
-## Como a matrícula funciona
+## Como a reserva funciona
 
-O formulário pede plano, nome, WhatsApp, e-mail, cidade e bairro. No envio, monta uma mensagem e abre:
+O formulário pede nome, e-mail, WhatsApp, cidade, bairro e lote. No envio, monta uma mensagem e abre:
 
 `https://api.whatsapp.com/send?phone=5512982256204`
 
-Nada é gravado no servidor. A confirmação só aparece no navegador de quem enviou e lembra a pessoa de tocar em enviar no WhatsApp.
+Nada é gravado no servidor. A confirmação (“Pronto. Vamos te chamar no WhatsApp.”) só aparece no navegador de quem enviou.
 
 Passos que a página descreve para o visitante:
 
-1. Você envia seus dados pelo WhatsApp
-2. A recepção confirma o plano e tira dúvidas
-3. Você paga e começa a treinar
+1. Envia nome e WhatsApp
+2. Confirma lote e cupom
+3. Paga e trava a matrícula
 
 ## Stack
 
@@ -81,7 +90,7 @@ Passos que a página descreve para o visitante:
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Lucide](https://lucide.dev/) para ícones
 - TypeScript
-- Fontes: **Big Shoulders Display** nos títulos e **Archivo** no texto, servidas pelo próprio site via `@fontsource` (sem Google Fonts)
+- Fontes: **Bebas Neue** nos títulos, **Manrope** no texto
 
 A página pública não usa login nem banco. O repositório traz a infraestrutura de auth e Postgres do template (Better Auth, Kysely, `migrations/`), mas a landing não liga isso. Visitante não cria conta.
 
@@ -91,12 +100,12 @@ Paleta da interface, em [`src/styles.css`](src/styles.css):
 
 | Token | Cor | Uso |
 |---|---|---|
-| `--color-fogo` | `#e85d12` | Laranja da fachada: topo e destaques |
-| `--color-grafite` | `#232323` | Faixas escuras, botões, rodapé |
-| `--color-concreto` | `#e6e4e1` | Fundo |
-| `--color-papel` | `#ffffff` | Cartões e seções claras |
-| `--color-fg` | `#1b1b1b` | Texto |
-| `--color-muted` | `#5f5c58` | Texto secundário |
+| `--color-bg` | `#0c0c0d` | Fundo |
+| `--color-surface` | `#141416` | Cartões e faixas |
+| `--color-fg` | `#f2efe8` | Texto |
+| `--color-muted` | `#9a958c` | Texto secundário |
+| `--color-primary` | `#e85d12` | Laranja da marca |
+| `--color-ok` | `#6fbf8a` | Confirmação |
 | `--color-wa` | `#1f8f4e` | Botão do WhatsApp |
 
 Identidade visual:
@@ -120,7 +129,7 @@ Fotos da casa, servidas em `/fireup/`:
 src/routes/index.tsx        página inicial
 src/routes/__root.tsx       documento, título e meta
 src/components/landing.tsx  a landing inteira
-src/lib/site.ts             preços, planos, FAQ, endereço, horário
+src/lib/site.ts             preços, lotes, FAQ, endereço, horário
 src/lib/utils.ts            real brasileiro e link do WhatsApp
 src/styles.css              tokens de cor e tipografia
 public/fireup/              fotos e logo
