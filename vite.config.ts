@@ -142,10 +142,18 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+/**
+ * GitHub Pages: `GITHUB_PAGES=1 npm run build:pages` pré-renderiza a página em HTML
+ * estático servido em /fireup/. Sem a variável, o build segue o padrão (Vercel).
+ */
+const PAGES = process.env.GITHUB_PAGES === "1";
+const PAGES_BASE = "/fireup/";
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command, isPreview }) => ({
+  base: PAGES ? PAGES_BASE : "/",
   server: {
     host: "0.0.0.0",
     port: 8080,
@@ -166,8 +174,15 @@ export default defineConfig(({ command, isPreview }) => ({
     // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
     grokPwaPlugin(),
     tailwindcss(),
-    tanstackStart(),
-    ...(command === "build" || isPreview
+    tanstackStart(
+      PAGES
+        ? {
+            prerender: { enabled: true, crawlLinks: false, autoSubfolderIndex: true },
+            pages: [{ path: "/" }],
+          }
+        : {},
+    ),
+    ...((command === "build" || isPreview) && !PAGES
       ? [
           nitro({
             preset: "vercel",
